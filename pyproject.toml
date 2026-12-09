@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rls-claude-usage"
+version = "2.0.0"
+description = "Keep a permanent ledger of what your Claude Code sessions cost, grouped by the tag in the session title."
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+rls-claude-usage = "rls_claude_usage.cli:main"
+
+[project.urls]
+Repository = "https://github.com/RLS-Marketing/rls-claude-usage"
+
+[tool.setuptools]
+packages = ["rls_claude_usage"]

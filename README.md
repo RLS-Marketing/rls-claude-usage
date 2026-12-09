@@ -23,31 +23,38 @@ Docs               1   4.22  2026-10-02  2026-10-02
 total              8  28.88
 ```
 
-No dependencies — Node.js 18.18 or newer is all it needs. Works on Windows,
-macOS and Linux, from any folder.
+No dependencies: Python 3.9 or newer is all it needs (only the standard
+library). Works on Windows, macOS and Linux, from any folder.
 
 ## Install
 
 ```bash
-npm install -g github:RLS-Marketing/rls-claude-usage
+pip install git+https://github.com/RLS-Marketing/rls-claude-usage.git
 rls-claude-usage install-hook
 ```
+
+(`pipx install git+https://…` works too and keeps it in its own environment.)
 
 Or from a clone, if you want to change it:
 
 ```bash
 git clone https://github.com/RLS-Marketing/rls-claude-usage.git
 cd rls-claude-usage
-npm link
+pip install -e .
 rls-claude-usage install-hook
 ```
 
+Without installing at all, `python -m rls_claude_usage …` in the clone does the
+same.
+
 `install-hook` adds a `SessionEnd` hook to your Claude Code user settings
 (`~/.claude/settings.json`; a backup is written next to it as
-`settings.json.bak`). From then on every Claude Code session is written to the
+`settings.json.bak`). The hook runs this installation with the Python that
+installed it. From then on every Claude Code session is written to the
 ledger when it ends. Without the hook, the ledger is only updated when you run
-the tool — which is fine as long as you run it at least once every few weeks
-(see [Why a ledger](#why-a-ledger)).
+the tool, which is fine as long as you run it at least once every few weeks
+(see [Why a ledger](#why-a-ledger)). Installing replaces a hook left by the
+earlier Node.js version.
 
 Check what is where:
 
@@ -55,10 +62,10 @@ Check what is where:
 rls-claude-usage where
 ```
 
-Update: run the same `npm install -g …` again (or `git pull` in the clone). If
-you moved the clone, run `install-hook` again so the hook points at the new
-location. Remove: `rls-claude-usage uninstall-hook`, then
-`npm uninstall -g rls-claude-usage`. The ledger stays in
+Update: run the same `pip install …` again (add `--upgrade`), or `git pull` in
+the clone. If you moved the clone or changed Python, run `install-hook` again
+so the hook points at the new location. Remove: `rls-claude-usage
+uninstall-hook`, then `pip uninstall rls-claude-usage`. The ledger stays in
 `~/.rls-claude-usage/` until you delete it.
 
 ## Tag your sessions
@@ -162,14 +169,14 @@ For each session the ledger stores two figures; `usd` is the one reported.
   messages (compaction, side queries), so it is the more complete one. Claude
   Code writes it while a session runs and when it ends.
 - **`computed`** — summed from the token usage of every model call in the
-  session and its subagents, at the list prices in [`lib/prices.mjs`](lib/prices.mjs):
+  session and its subagents, at the list prices in [`rls_claude_usage/prices.py`](rls_claude_usage/prices.py):
   input, output, cache reads, cache writes (1.25× input for a 5-minute TTL, 2×
   for 1-hour), and web searches ($10 per 1,000). Used only when there is no
   Claude Code figure — a session that is still open, or one from an older Claude
   Code version that did not record one. Marked `*` in the list. It tends to run
   slightly under the Claude Code figure.
 
-A model missing from `lib/prices.mjs` is never counted as zero silently: the
+A model missing from `prices.py` is never counted as zero silently: the
 session is marked `!` and the model named. Add its prices from the
 [pricing page](https://platform.claude.com/docs/en/about-claude/pricing).
 
@@ -197,7 +204,7 @@ Transcripts are read from `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR/projects`
 ## Development
 
 ```bash
-npm test
+python -m unittest discover -s tests
 ```
 
 The tests build throwaway transcripts in a temp folder; they never touch your
